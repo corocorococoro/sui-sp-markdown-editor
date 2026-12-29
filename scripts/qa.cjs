@@ -900,7 +900,7 @@ async function caret(p) {
             };
           }, tag);
           const { before, after, nested, margin } = metrics;
-          assert.equal(margin, 10 * zoom / 100);
+          assert.ok(Math.abs(margin - (12.8 * zoom) / 100) < 0.1);
           assert.ok(after[1].left > before[1].left);
           assert.deepEqual(after.map((r) => r.top), before.map((r) => r.top));
           assert.equal(nested.length, 4);
@@ -911,6 +911,78 @@ async function caret(p) {
         }
       }
       assert.deepEqual(errors, []);
+    } finally {
+      await context.close();
+    }
+  });
+  await check('本文とリストの前後・見出し・引用・コードの余白', async () => {
+    const { p, context } = await page();
+    try {
+      for (const zoom of [75, 100, 200]) {
+        const result = await p.evaluate((scale) => {
+          document.documentElement.style.setProperty('--text-scale', scale);
+          const root = document.querySelector('.tiptap');
+          const lines = '<p>前</p><ul><li>項目</li></ul><ol><li>番号</li></ol><p>後</p>';
+          root.editor.commands.setContent(
+            '<h1>題</h1>' +
+              lines +
+              '<p>続き</p><h1>章</h1><ul><li>項目</li></ul>' +
+              '<h1>次</h1><blockquote>' +
+              lines +
+              '</blockquote><pre><code>aaa\nbbb</code></pre>',
+          );
+          function gaps(parent) {
+            const boxes = Array.from(parent.children, (el) => el.getBoundingClientRect());
+            return boxes.map(
+              (box, i) => box.top - (i ? boxes[i - 1].bottom : parent.getBoundingClientRect().top),
+            );
+          }
+          return {
+            main: gaps(root),
+            quote: gaps(root.querySelector('blockquote')),
+            codeInset: getComputedStyle(root.querySelector('pre code')).paddingLeft,
+          };
+        }, zoom / 100);
+        const { main, quote } = result;
+        assert.equal(main[0], 0);
+        assert.equal(quote[0], 0);
+        assert.equal(main[3], 0);
+        assert.equal(quote[2], 0);
+        for (const gap of [main[2], main[4], main[5], quote[1], quote[3]]) {
+          assert.ok(Math.abs(gap - (12.8 * zoom) / 100) < 0.1, JSON.stringify(result));
+        }
+        assert.equal(main[6], main[8]);
+        assert.equal(main[1], main[7]);
+        assert.equal(result.codeInset, '0px');
+      }
+    } finally {
+      await context.close();
+    }
+  });
+  await check('キーボード開閉で書式ボタンが横に動かず、横画面でも一覧が見える', async () => {
+    const { p, context } = await page();
+    try {
+      const centers = () =>
+        p.locator('.toolbar button').evaluateAll((buttons) =>
+          buttons.map((b) => {
+            const box = b.getBoundingClientRect();
+            return box.x + box.width / 2;
+          }),
+        );
+      for (const width of [320, 360, 390, 430]) {
+        await p.setViewportSize({ width, height: 844 });
+        await viewport(p, 844);
+        const closed = await centers();
+        await viewport(p, 340);
+        assert.deepEqual(await centers(), closed);
+      }
+      await p.setViewportSize({ width: 844, height: 390 });
+      await viewport(p, 390);
+      await p.locator('#toggle-notes').click();
+      await p.locator('#notes .note-button').first().waitFor();
+      assert.ok((await p.locator('#notes').boundingBox()).height >= 52);
+      const help = await p.locator('#help-side').boundingBox();
+      assert.ok(help.y + help.height <= 390);
     } finally {
       await context.close();
     }

@@ -48,6 +48,8 @@ button:hover {
 /* ノート一覧とサイドバー */
 #sidebar {
   position: fixed;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   inset: 0 auto 0 0;
   width: 246px;
   border-right: 1px solid var(--line);
@@ -109,6 +111,7 @@ button:hover {
   flex-direction: column;
   gap: 7px;
   overflow: auto;
+  min-height: 52px;
   max-height: 60vh;
 }
 .note-button {
@@ -230,6 +233,7 @@ main {
   padding: 10px 15px;
   border-radius: 6px;
   display: flex;
+  align-items: center;
   gap: 9px;
 }
 .export-btn > span:first-child {
@@ -262,60 +266,36 @@ main {
   letter-spacing: 0.025em;
   overflow-wrap: anywhere;
 }
-.tiptap > * {
-  margin: 13px 0;
-}
-.tiptap > :first-child {
-  margin-top: 0;
-}
 .tiptap h1 {
-  font-size: 32px;
   line-height: 1.55;
   letter-spacing: 0.02em;
   font-weight: 650;
-  margin: 22px 0 28px;
 }
 .tiptap h2 {
-  font-size: 22px;
   font-weight: 600;
   line-height: 1.6;
-  margin: 29px 0 14px;
 }
 .tiptap h3 {
-  font-size: 18px;
   line-height: 1.6;
-  margin: 22px 0 10px;
-}
-.tiptap ul,
-.tiptap ol {
-  padding-left: 25px;
-  margin: 10px 0;
-}
-.tiptap li {
-  padding-left: 4px;
 }
 .tiptap li::marker {
   color: #879571;
 }
-.tiptap li p {
-  margin: 3px 0;
-}
 .tiptap blockquote {
   border-left: 3px solid #c5cfb8;
-  margin: 20px 0;
-  padding: 0 18px;
   color: #7e8675;
 }
 .tiptap code {
+  font-size: 0.9em;
+}
+.tiptap :not(pre) > code {
   background: #eaece2;
   padding: 2px 5px;
   border-radius: 4px;
-  font-size: 0.9em;
 }
 .tiptap pre {
   background: #eaece2;
   border-radius: 8px;
-  padding: 16px;
   white-space: pre-wrap;
   line-height: 1.6;
 }
@@ -325,7 +305,6 @@ main {
 .tiptap hr {
   border: 0;
   border-top: 1px solid var(--line);
-  margin: 30px 0;
 }
 .tiptap p.is-editor-empty:first-child:before {
   content: attr(data-placeholder);
@@ -647,16 +626,7 @@ dialog p {
     letter-spacing: 0.01em;
   }
   .tiptap h1 {
-    font-size: 27px;
     line-height: 1.6;
-    margin-bottom: 24px;
-  }
-  .tiptap h2 {
-    font-size: 21px;
-    margin-top: 27px;
-  }
-  .tiptap h3 {
-    font-size: 18px;
   }
   .toolbar-wrap {
     left: 0;
@@ -751,22 +721,6 @@ body {
   line-height: 1.9;
   letter-spacing: 0;
 }
-.tiptap p {
-  margin: 0 0 0.8em;
-}
-.tiptap h1 {
-  margin: 0 0 26px;
-  font-size: 32px;
-}
-.tiptap h2 {
-  margin: 28px 0 12px;
-}
-.tiptap h3 {
-  margin: 22px 0 10px;
-}
-.tiptap li p {
-  margin: 0;
-}
 .document-footer {
   margin-top: 48px;
   border: 0;
@@ -840,13 +794,6 @@ body {
     font-size: 16px;
     line-height: 1.9;
   }
-  .tiptap h1 {
-    font-size: 27px;
-    margin: 0 0 24px;
-  }
-  .tiptap h2 {
-    font-size: 21px;
-  }
   .document-footer {
     margin-top: 35px;
   }
@@ -915,7 +862,7 @@ body {
     border-left: 0;
     border-right: 0;
     box-shadow: none;
-    padding: 0 6px;
+    padding: 0 14px;
   }
   body.keyboard-open .toolbar button {
     min-height: 42px;
@@ -1026,10 +973,32 @@ body {
   .toolbar .tool-divider {
     display: none;
   }
-  .toolbar,
-  body.keyboard-open .toolbar {
+  .toolbar {
     padding-left: 3px;
     padding-right: 3px;
+  }
+  body.keyboard-open .toolbar {
+    padding-inline: 4px;
+  }
+}
+@media (max-height: 540px) {
+  #sidebar {
+    padding-block: 12px;
+  }
+  .brand {
+    padding-bottom: 12px;
+  }
+  .brand small {
+    display: none;
+  }
+  .side-label {
+    padding-bottom: 4px;
+  }
+  .side-action {
+    padding-block: 12px;
+  }
+  .side-bottom button {
+    padding-top: 6px;
   }
 }
 
@@ -1049,6 +1018,12 @@ dialog {
   padding: 12px 10px 0;
   border-top: 1px solid var(--line);
   flex-shrink: 0;
+}
+@media (max-height: 540px) {
+  .zoom-settings {
+    margin-top: 10px;
+    padding-top: 8px;
+  }
 }
 .zoom-settings > span {
   display: block;
@@ -1085,12 +1060,17 @@ dialog {
 .tiptap {
   font-size: calc(16px * var(--text-scale, 1));
 }
-.tiptap > * {
-  margin: calc(13px * var(--text-scale, 1)) 0;
+/* 段落の境目にだけ余白を置き、リストの種類や階層が変わっても行間を保つ。 */
+.tiptap :is(p, ul, ol, pre) {
+  margin: 0;
+}
+:is(.tiptap, .tiptap blockquote) > :is(p, pre) + :is(p, pre, ul, ol),
+:is(.tiptap, .tiptap blockquote) > :is(ul, ol) + :is(p, pre) {
+  margin-block-start: 0.8em;
 }
 .tiptap h1 {
   font-size: calc(32px * var(--text-scale, 1));
-  margin: 0 0 calc(26px * var(--text-scale, 1));
+  margin: calc(32px * var(--text-scale, 1)) 0 calc(26px * var(--text-scale, 1));
 }
 .tiptap h2 {
   font-size: calc(22px * var(--text-scale, 1));
@@ -1103,12 +1083,6 @@ dialog {
 .tiptap ul,
 .tiptap ol {
   padding-left: 1.5625em;
-  margin: 0.625em 0;
-}
-/* Indenting a row should move it sideways without opening a gap above or below. */
-.tiptap li > ul,
-.tiptap li > ol {
-  margin-block: 0;
 }
 .tiptap li {
   padding-left: 0.25em;
@@ -1122,6 +1096,13 @@ dialog {
 }
 .tiptap hr {
   margin: 1.875em 0;
+}
+.tiptap > :first-child,
+.tiptap blockquote > :first-child {
+  margin-block-start: 0;
+}
+.tiptap blockquote > :last-child {
+  margin-block-end: 0;
 }
 @media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
   .tiptap h1 {
