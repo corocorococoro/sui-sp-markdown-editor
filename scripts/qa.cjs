@@ -867,6 +867,54 @@ async function caret(p) {
       await context.close();
     }
   });
+  await check('字下げで行の高さを変えず、親・子・次の親の間隔を揃える', async () => {
+    const { p, context, errors } = await page();
+    try {
+      for (const zoom of [75, 100, 200]) {
+        await p.evaluate((value) => localStorage.setItem('sui-display-zoom-v1', value), String(zoom));
+        await p.reload();
+        await p.locator('.tiptap').waitFor();
+        for (const tag of ['ul', 'ol']) {
+          const metrics = await p.evaluate((tag) => {
+            const root = document.querySelector('.tiptap');
+            const editor = root.editor;
+            const rows = () => Array.from(root.querySelectorAll('li > p'), (p) => {
+              const { top, bottom, left } = p.getBoundingClientRect();
+              return { top, bottom, left };
+            });
+            editor.commands.setContent(
+              `<p>本文</p><${tag}><li>親</li><li>子</li><li>次</li></${tag}>`,
+            );
+            const before = rows();
+            editor.state.doc.descendants((node, pos) => {
+              if (node.text === '子') editor.commands.setTextSelection(pos + 1);
+            });
+            document.querySelector('[data-action=indent]').click();
+            const after = rows();
+            editor.commands.splitListItem('listItem');
+            editor.commands.insertContent('孫');
+            document.querySelector('[data-action=indent]').click();
+            return {
+              before, after, nested: rows(),
+              margin: parseFloat(getComputedStyle(root.querySelector(tag)).marginTop),
+            };
+          }, tag);
+          const { before, after, nested, margin } = metrics;
+          assert.equal(margin, 10 * zoom / 100);
+          assert.ok(after[1].left > before[1].left);
+          assert.deepEqual(after.map((r) => r.top), before.map((r) => r.top));
+          assert.equal(nested.length, 4);
+          assert.ok(nested[2].left > nested[1].left);
+          for (let i = 1; i < nested.length; i++) {
+            assert.ok(Math.abs(nested[i].top - nested[i - 1].bottom) < 0.5, JSON.stringify(metrics));
+          }
+        }
+      }
+      assert.deepEqual(errors, []);
+    } finally {
+      await context.close();
+    }
+  });
   await check('分割された箇条書きの境目・子項目・取り消し・保存', async () => {
     const { p, context, errors } = await page();
     try {

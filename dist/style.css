@@ -1105,6 +1105,11 @@ dialog {
   padding-left: 1.5625em;
   margin: 0.625em 0;
 }
+/* Indenting a row should move it sideways without opening a gap above or below. */
+.tiptap li > ul,
+.tiptap li > ol {
+  margin-block: 0;
+}
 .tiptap li {
   padding-left: 0.25em;
 }
