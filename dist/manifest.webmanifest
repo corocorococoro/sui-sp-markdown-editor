@@ -1,0 +1,16 @@
+{
+  "id": "/",
+  "name": "すい — 指で整えるMarkdown",
+  "short_name": "すい",
+  "description": "日本語キーボードのまま、指で文章を整えるMarkdownエディタ。",
+  "lang": "ja",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "/icons/sui-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/sui-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

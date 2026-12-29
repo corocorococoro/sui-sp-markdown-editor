@@ -1,0 +1,27 @@
+{
+  "name": "sui",
+  "version": "1.0.0",
+  "description": "スマホの指操作で整えるインラインMarkdownエディタ",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test:unit": "node --test scripts/*.test.mjs",
+    "test:editing": "node scripts/editing.test.mjs",
+    "test": "node scripts/qa.cjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@tiptap/core": "^3.32.0",
+    "@tiptap/extension-placeholder": "^3.32.0",
+    "@tiptap/markdown": "^3.32.0",
+    "@tiptap/pm": "^3.32.0",
+    "@tiptap/starter-kit": "^3.32.0",
+    "esbuild": "^0.28.2"
+  },
+  "private": true,
+  "devDependencies": {
+    "playwright": "^1.62.1"
+  }
+}
